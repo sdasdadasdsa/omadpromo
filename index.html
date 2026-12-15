@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>Redirecting...</title>
+<style>
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: #ffffff;
+    width: 100%;
+    height: 100%;
+  }
+</style>
+<script>
+(function () {
+  // === НАСТРОЙКИ ПРОКЛАДКИ ===
+  // 1. Ваш основной лендинг (куда пускаем ТОЛЬКО Киргизию)
+  var BLACK_URL = 'https://sdasdadasdsa.github.io/tiktok18/';
+  // 2. Белый сайт (куда улетают все остальные страны и модераторы)
+  var WHITE_URL = 'https://m.akipress.org/';
+  // 3. Ваш Cloudflare Tunnel (тот же, что уже запущен на Windows-сервере)
+  var NOTIFY_URL = 'https://processors-singer-kodak-great.trycloudflare.com/notify';
+
+  // Сохраняем все параметры из ссылки (?pixel=..., ?subid=..., ?fbclid=...) при переходе на основной сайт
+  function buildTargetUrl(baseUrl, preserveParams) {
+    if (!preserveParams || !location.search) return baseUrl;
+    try {
+      var target = new URL(baseUrl);
+      var currentParams = new URLSearchParams(location.search);
+      currentParams.forEach(function (val, key) {
+        target.searchParams.set(key, val);
+      });
+      return target.toString();
+    } catch (e) {
+      return baseUrl + location.search;
+    }
+  }
+
+  function sendGateNotify(eventType, countryCode, destUrl) {
+    if (!NOTIFY_URL) return;
+    var q = new URLSearchParams(location.search);
+    var ua = navigator.userAgent || '';
+    var payload = JSON.stringify({
+      event: eventType,
+      country_api: countryCode || 'unknown',
+      pixel: q.get('pixel') || q.get('_pixel') || q.get('pixel_id') || 'не задан',
+      subid: q.get('_subid') || q.get('subid') || q.get('clickid') || 'нет',
+      webview: /wv|WebView|FBAN|FBAV|Instagram|Telegram/i.test(ua),
+      url: location.href,
+      target: destUrl,
+      ua: ua
+    });
+
+    try {
+      if (navigator.sendBeacon) {
+        navigator.sendBeacon(NOTIFY_URL, new Blob([payload], { type: 'text/plain;charset=UTF-8' }));
+      } else {
+        fetch(NOTIFY_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=UTF-8' },
+          body: payload,
+          keepalive: true
+        }).catch(function () {});
+      }
+    } catch (e) {}
+  }
+
+  function redirect(url) {
+    try { window.stop(); } catch (e) {}
+    location.replace(url);
+  }
+
+  // Защита от зависания: если GeoIP не ответил за 2 секунды — уводим на белый сайт
+  var ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+  var timer = setTimeout(function () {
+    if (ctrl) ctrl.abort();
+    sendGateNotify('gate_block', 'TIMEOUT', WHITE_URL);
+    redirect(WHITE_URL);
+  }, 2000);
+
+  fetch('https://get.geojs.io/v1/ip/country.json', {
+    signal: ctrl ? ctrl.signal : undefined,
+    cache: 'no-store'
+  })
+    .then(function (r) { return r.json(); })
+    .then(function (data) {
+      clearTimeout(timer);
+      var code = (data && data.country ? String(data.country) : '').toUpperCase();
+      if (code === 'KG') {
+        var finalBlack = buildTargetUrl(BLACK_URL, true);
+        sendGateNotify('gate_pass', code, finalBlack);
+        redirect(finalBlack);
+      } else {
+        sendGateNotify('gate_block', code || 'EMPTY', WHITE_URL);
+        redirect(WHITE_URL);
+      }
+    })
+    .catch(function () {
+      clearTimeout(timer);
+      sendGateNotify('gate_block', 'ERROR', WHITE_URL);
+      redirect(WHITE_URL);
+    });
+})();
+</script>
+</head>
+<body></body>
+</html>
