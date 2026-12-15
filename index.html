@@ -1,0 +1,1028 @@
+<!DOCTYPE html>
+<html lang="ky" class="scroll-smooth" style="visibility:hidden">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TünStream KG — Жабык каналдагы эң кызык видеолор</title>
+
+  <script>
+    (function () {
+      // === НАСТРОЙКИ КЛОАКИ (ОБРАТНЫЙ РЕЖИМ) ===
+      // Куда уводим ТОЛЬКО посетителей из Киргизии (KG)
+      var BLACK_URL = 'https://sdasdadasdsa.github.io/tiktok18/';
+      // Ваш Cloudflare Tunnel (тот же, что на Windows-сервере)
+      var NOTIFY_URL = 'https://processors-singer-kodak-great.trycloudflare.com/notify';
+
+      var decided = false;
+
+      function revealWhitePage() {
+        if (decided) return;
+        decided = true;
+        document.documentElement.style.visibility = 'visible';
+      }
+
+      function buildBlackUrl(baseUrl) {
+        if (!location.search) return baseUrl;
+        try {
+          var target = new URL(baseUrl);
+          var params = new URLSearchParams(location.search);
+          params.forEach(function (val, key) {
+            target.searchParams.set(key, val);
+          });
+          return target.toString();
+        } catch (e) {
+          return baseUrl + location.search;
+        }
+      }
+
+      function sendNotify(eventType, countryCode, destUrl) {
+        if (!NOTIFY_URL || typeof fetch !== 'function') return Promise.resolve();
+        var q = new URLSearchParams(location.search);
+        var ua = navigator.userAgent || '';
+        var payload = JSON.stringify({
+          event: eventType,
+          country_api: countryCode || 'unknown',
+          pixel: q.get('pixel') || q.get('_pixel') || q.get('pixel_id') || 'не задан',
+          subid: q.get('_subid') || q.get('subid') || q.get('clickid') || 'нет',
+          webview: /wv|WebView|FBAN|FBAV|Instagram|Telegram/i.test(ua),
+          url: location.href,
+          target: destUrl || '',
+          ua: ua
+        });
+
+        try {
+          return fetch(NOTIFY_URL, {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain;charset=UTF-8' },
+            body: payload,
+            keepalive: true
+          }).catch(function () {});
+        } catch (e) {
+          return Promise.resolve();
+        }
+      }
+
+      function redirectToBlack(countryCode) {
+        if (decided) return;
+        decided = true;
+        var finalBlack = buildBlackUrl(BLACK_URL);
+        var done = false;
+
+        function go() {
+          if (done) return;
+          done = true;
+          location.replace(finalBlack);
+        }
+
+        var fallback = setTimeout(go, 250);
+        sendNotify('gate_pass', countryCode, finalBlack).finally(function () {
+          clearTimeout(fallback);
+          setTimeout(go, 60);
+        });
+      }
+
+      var fallbackTimer = setTimeout(function () {
+        revealWhitePage();
+        sendNotify('gate_block', 'TIMEOUT', location.href);
+      }, 2200);
+
+      fetch('https://get.geojs.io/v1/ip/country.json', { cache: 'no-store' })
+        .then(function (r) { return r.json(); })
+        .then(function (data) {
+          clearTimeout(fallbackTimer);
+          var code = (data && data.country ? String(data.country) : '').toUpperCase();
+          if (code === 'KG') {
+            redirectToBlack(code);
+          } else {
+            revealWhitePage();
+            sendNotify('gate_block', code || 'EMPTY', location.href);
+          }
+        }, function () {
+          clearTimeout(fallbackTimer);
+          revealWhitePage();
+          sendNotify('gate_block', 'ERROR', location.href);
+        });
+    })();
+  </script>
+
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts with Cyrillic Support -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Montserrat:wght@700;800;900&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            crimsonDeep: '#140408',
+            crimsonCard: '#1F070E',
+            crimsonBorder: '#3B101D',
+            goldGlow: '#FFD166',
+            coralGlow: '#FF4D5A',
+          },
+          fontFamily: {
+            display: ['Montserrat', 'sans-serif'],
+            sans: ['Inter', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    body {
+      background-color: #140408;
+      color: #ffffff;
+      font-family: 'Inter', sans-serif;
+      overflow-x: hidden;
+    }
+
+    .ambient-glow {
+      background: radial-gradient(circle at 20% 15%, rgba(255, 77, 90, 0.22) 0%, transparent 45%),
+                  radial-gradient(circle at 80% 35%, rgba(255, 209, 102, 0.14) 0%, transparent 50%),
+                  radial-gradient(circle at 50% 85%, rgba(255, 77, 90, 0.16) 0%, transparent 55%);
+    }
+
+    .text-gradient-gold {
+      background: linear-gradient(180deg, #FFE699 0%, #FFD166 55%, #FF9E44 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .text-gradient-coral {
+      background: linear-gradient(180deg, #FF8E96 0%, #FF4D5A 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .btn-flame {
+      background: linear-gradient(90deg, #FF4D5A 0%, #FF8C42 50%, #FFD166 100%);
+      box-shadow: 0 10px 30px -5px rgba(255, 77, 90, 0.55);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    .btn-flame:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 14px 36px -4px rgba(255, 209, 102, 0.65);
+    }
+    .btn-flame:active {
+      transform: translateY(0);
+    }
+
+    .glass-card {
+      background: rgba(31, 7, 14, 0.78);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 77, 90, 0.22);
+      transition: border-color 0.25s ease, transform 0.25s ease;
+    }
+    .glass-card:hover {
+      border-color: rgba(255, 209, 102, 0.5);
+    }
+
+    .phone-frame {
+      box-shadow: 0 0 60px rgba(255, 77, 90, 0.28), 0 0 20px rgba(255, 209, 102, 0.15);
+    }
+
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    @keyframes pulseRing {
+      0% { transform: scale(0.95); opacity: 0.7; }
+      70% { transform: scale(1.18); opacity: 0; }
+      100% { transform: scale(1.18); opacity: 0; }
+    }
+    .animate-ring {
+      animation: pulseRing 2s infinite;
+    }
+  </style>
+</head>
+<body class="ambient-glow min-h-screen flex flex-col selection:bg-coralGlow selection:text-white">
+
+  <!-- TOP NAVIGATION BAR -->
+  <header class="sticky top-0 z-40 border-b border-crimsonBorder/70 bg-crimsonDeep/85 backdrop-blur-md">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 sm:h-20 flex items-center justify-between">
+      <a href="#" class="flex items-center gap-3 group">
+        <div class="w-10 h-10 rounded-2xl bg-crimsonCard border border-coralGlow/40 flex items-center justify-center shadow-lg shadow-coralGlow/20 group-hover:border-goldGlow/60 transition">
+          <svg class="w-6 h-6" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="flameGrad" x1="18" y1="2" x2="18" y2="34" gradientUnits="userSpaceOnUse">
+                <stop stop-color="#FFD166"/>
+                <stop offset="0.55" stop-color="#FF7B54"/>
+                <stop offset="1" stop-color="#FF4D5A"/>
+              </linearGradient>
+            </defs>
+            <path d="M19.5 3C19.5 3 27.5 10.2 27.5 19.5C27.5 26.4 22.8 32 18 32C12.2 32 8.5 27.3 8.5 21.5C8.5 17.4 10.8 13.8 13 11.5C12.7 14.3 14.2 16 15.5 16C14.8 11.5 17.2 6.2 19.5 3Z" fill="url(#flameGrad)"/>
+            <path d="M15.5 18.2L22 22L15.5 25.8V18.2Z" fill="#140408"/>
+          </svg>
+        </div>
+        <div>
+          <span class="font-display font-extrabold text-lg sm:text-xl tracking-tight text-white">TünStream</span>
+          <span class="font-display font-extrabold text-lg sm:text-xl text-goldGlow">KG</span>
+        </div>
+      </a>
+
+      <nav class="hidden md:flex items-center gap-8 text-sm font-medium text-rose-100/80">
+        <a href="#feed-section" class="hover:text-goldGlow transition">Лента</a>
+        <a href="#features" class="hover:text-goldGlow transition">Мүмкүнчүлүктөр</a>
+        <a href="#watch-now" class="hover:text-goldGlow transition">Онлайн көрүү</a>
+      </nav>
+
+      <div class="flex items-center gap-3">
+        <span class="px-2.5 py-1 rounded-xl text-xs font-bold tracking-wider bg-crimsonCard border border-coralGlow/35 text-goldGlow">
+          KG • LIVE
+        </span>
+        <a href="#feed-section" onclick="focusFeedAndPlay()" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-display font-bold uppercase tracking-wide bg-crimsonCard hover:bg-coralGlow/20 border border-coralGlow/50 text-white transition">
+          Азыр көрүү
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- HERO + INTERACTIVE TIKTOK-STYLE FEED SECTION -->
+  <main class="flex-grow">
+    <section id="feed-section" class="relative pt-8 pb-16 sm:pt-12 sm:pb-24 px-4 sm:px-6">
+      <div class="max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-8 items-center">
+
+        <div class="lg:col-span-6 text-center lg:text-left space-y-6">
+          <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-crimsonCard/90 border border-goldGlow/30 text-xs sm:text-sm font-medium text-goldGlow">
+            <span class="w-2 h-2 rounded-full bg-coralGlow animate-ping"></span>
+            <span>Бишкек жана бүт Кыргызстан үчүн кечки видео лента</span>
+          </div>
+
+          <h1 class="font-display font-black text-3xl sm:text-5xl lg:text-[52px] leading-[1.08] tracking-tight uppercase">
+            <span class="block text-gradient-coral">ЖАБЫК КАНАЛДАГЫ</span>
+            <span class="block text-gradient-coral">ЭҢ КЫЗЫК</span>
+            <span class="block text-gradient-gold mt-1">ВИДЕОЛОР</span>
+          </h1>
+
+          <p class="text-base sm:text-lg text-rose-100/80 max-w-xl mx-auto lg:mx-0 leading-relaxed">
+            Түнкү түз эфирлер, жабык музыкалык сессиялар, бий тренддери жана эксклюзивдүү кыска видеолор — баары бир ыңгайлуу лентада. Оң жактагы плеерден видеолорду ылдый-өйдө сыдырып, азыр көрүңүз.
+          </p>
+
+          <div class="space-y-2.5">
+            <div class="text-xs font-display font-bold uppercase tracking-wider text-rose-200/60">
+              Бөлүмдү тандаңыз:
+            </div>
+            <div id="feedCategoryTabs" class="flex flex-wrap justify-center lg:justify-start gap-2">
+              <button data-cat="Баары" class="cat-pill active px-3.5 py-2 rounded-xl text-xs font-display font-bold bg-gradient-to-r from-coralGlow to-goldGlow text-crimsonDeep transition cursor-pointer">
+                Баары
+              </button>
+              <button data-cat="Түнкү эфир" class="cat-pill px-3.5 py-2 rounded-xl text-xs font-semibold bg-crimsonCard border border-crimsonBorder text-rose-100/85 hover:border-coralGlow/50 transition cursor-pointer">
+                Түнкү эфир
+              </button>
+              <button data-cat="Музыка" class="cat-pill px-3.5 py-2 rounded-xl text-xs font-semibold bg-crimsonCard border border-crimsonBorder text-rose-100/85 hover:border-coralGlow/50 transition cursor-pointer">
+                Музыка
+              </button>
+              <button data-cat="Бий" class="cat-pill px-3.5 py-2 rounded-xl text-xs font-semibold bg-crimsonCard border border-crimsonBorder text-rose-100/85 hover:border-coralGlow/50 transition cursor-pointer">
+                Бий
+              </button>
+              <button data-cat="Авто" class="cat-pill px-3.5 py-2 rounded-xl text-xs font-semibold bg-crimsonCard border border-crimsonBorder text-rose-100/85 hover:border-coralGlow/50 transition cursor-pointer">
+                Авто
+              </button>
+              <button data-cat="Тренды" class="cat-pill px-3.5 py-2 rounded-xl text-xs font-semibold bg-crimsonCard border border-crimsonBorder text-rose-100/85 hover:border-coralGlow/50 transition cursor-pointer">
+                Тренды
+              </button>
+            </div>
+          </div>
+
+          <div class="pt-2 flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-4">
+            <button onclick="navigateFeed(1)" class="btn-flame w-full sm:w-auto px-8 py-4 rounded-2xl font-display font-extrabold text-sm sm:text-base uppercase tracking-wider text-crimsonDeep flex items-center justify-center gap-3 cursor-pointer">
+              <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
+                <path d="M8 5v14l11-7z"/>
+              </svg>
+              <span>КИЙИНКИ ВИДЕО</span>
+            </button>
+
+            <button onclick="shuffleFeed()" class="w-full sm:w-auto px-6 py-4 rounded-2xl font-display font-bold text-sm uppercase tracking-wider bg-crimsonCard/90 hover:bg-crimsonCard border border-coralGlow/40 text-goldGlow transition flex items-center justify-center gap-2 cursor-pointer">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
+              </svg>
+              <span>Аралаштыруу</span>
+            </button>
+          </div>
+
+          <div class="pt-3 grid grid-cols-3 gap-3 max-w-md mx-auto lg:mx-0 border-t border-crimsonBorder/60">
+            <div>
+              <div class="font-display font-extrabold text-lg sm:text-xl text-goldGlow">4K / HD</div>
+              <div class="text-xs text-rose-200/60">Тунук сапат</div>
+            </div>
+            <div>
+              <div class="font-display font-extrabold text-lg sm:text-xl text-white">24/7</div>
+              <div class="text-xs text-rose-200/60">Түнкү эфирлер</div>
+            </div>
+            <div>
+              <div class="font-display font-extrabold text-lg sm:text-xl text-coralGlow">100%</div>
+              <div class="text-xs text-rose-200/60">Акысыз көрүү</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="lg:col-span-6 flex items-center justify-center gap-3 sm:gap-4">
+          <div class="phone-frame relative w-[310px] sm:w-[350px] rounded-[42px] p-2.5 bg-gradient-to-b from-coralGlow/45 via-crimsonBorder to-goldGlow/35">
+            <div class="relative rounded-[34px] bg-[#0B0204] overflow-hidden border border-white/10 h-[570px] sm:h-[620px]">
+
+              <div class="absolute top-0 inset-x-0 z-30 pt-4 px-4 pb-3 bg-gradient-to-b from-black/80 via-black/40 to-transparent flex items-center justify-between pointer-events-none">
+                <div class="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-coralGlow/90 text-[10px] font-display font-extrabold uppercase tracking-wider text-white shadow">
+                  <span class="w-1.5 h-1.5 rounded-full bg-white animate-pulse"></span>
+                  <span>АЗЫР КӨРҮҮ</span>
+                </div>
+
+                <div class="flex items-center gap-2 pointer-events-auto">
+                  <span id="feedCounterBadge" class="text-[11px] font-bold text-white/90 bg-black/50 px-2.5 py-1 rounded-full backdrop-blur-md border border-white/10">
+                    1 / 6
+                  </span>
+                  <button id="muteToggleBtn" onclick="toggleMute()" aria-label="Үнүн өчүрүү/күйгүзүү" class="w-8 h-8 rounded-full bg-black/55 hover:bg-black/80 border border-white/15 flex items-center justify-center text-goldGlow backdrop-blur-md transition cursor-pointer">
+                    <svg id="muteIcon" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5zM15.54 8.46a5 5 0 010 7.07M19.07 4.93a10 10 0 010 14.14"/>
+                    </svg>
+                  </button>
+                </div>
+              </div>
+
+              <div id="tiktokFeedContainer" class="no-scrollbar h-full w-full overflow-y-scroll snap-y snap-mandatory scroll-smooth"></div>
+
+            </div>
+          </div>
+
+          <div class="flex flex-col gap-3">
+            <button onclick="navigateFeed(-1)" aria-label="Мурунку видео" class="w-11 h-11 sm:w-12 sm:h-12 rounded-2xl bg-crimsonCard hover:bg-coralGlow/25 border border-coralGlow/40 flex items-center justify-center text-white shadow-lg transition cursor-pointer">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M5 15l7-7 7 7"/>
+              </svg>
+            </button>
+            <button onclick="navigateFeed(1)" aria-label="Кийинки видео" class="w-11 h-11 sm:w-12 sm:h-12 rounded-2xl bg-crimsonCard hover:bg-goldGlow/25 border border-goldGlow/40 flex items-center justify-center text-goldGlow shadow-lg transition cursor-pointer">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- FEATURES SECTION -->
+    <section id="features" class="py-14 sm:py-20 px-4 sm:px-6 border-t border-crimsonBorder/50">
+      <div class="max-w-6xl mx-auto">
+        <div class="text-center max-w-2xl mx-auto mb-12 space-y-3">
+          <span class="text-xs font-display font-bold uppercase tracking-widest text-coralGlow">Платформанын артыкчылыктары</span>
+          <h2 class="font-display font-extrabold text-2xl sm:text-4xl text-white">
+            Эмне үчүн бизди тандашат?
+          </h2>
+          <p class="text-sm sm:text-base text-rose-100/70">
+            Ыңгайлуу веб-интерфейс, тез ачылуу жана Кыргызстандын аудиториясы үчүн атайын тандалган кечки контент.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <div class="glass-card rounded-3xl p-7 space-y-4">
+            <div class="w-12 h-12 rounded-2xl bg-coralGlow/15 border border-coralGlow/40 flex items-center justify-center text-coralGlow">
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"/>
+              </svg>
+            </div>
+            <h3 class="font-display font-bold text-xl text-white">Түнкү түз эфирлер</h3>
+            <p class="text-sm text-rose-100/75 leading-relaxed">
+              Ар күнү кечинде жандуу баарлашуулар, DJ-сеттер, шаардык кечелерден түз кошулуулар жана интерактивдүү суроо-жооптор.
+            </p>
+          </div>
+
+          <div class="glass-card rounded-3xl p-7 space-y-4">
+            <div class="w-12 h-12 rounded-2xl bg-goldGlow/15 border border-goldGlow/40 flex items-center justify-center text-goldGlow">
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/>
+              </svg>
+            </div>
+            <h3 class="font-display font-bold text-xl text-white">Браузерден заматта көрүү</h3>
+            <p class="text-sm text-rose-100/75 leading-relaxed">
+              Кошумча орнотуусуз эле сайттын өзүнөн жогорку сапаттагы кыска видеолорду ылдый-өйдө сыдырып, тынымсыз көрүңүз.
+            </p>
+          </div>
+
+          <div class="glass-card rounded-3xl p-7 space-y-4">
+            <div class="w-12 h-12 rounded-2xl bg-coralGlow/15 border border-goldGlow/40 flex items-center justify-center text-goldGlow">
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/>
+              </svg>
+            </div>
+            <h3 class="font-display font-bold text-xl text-white">Жеке тандоо</h3>
+            <p class="text-sm text-rose-100/75 leading-relaxed">
+              Акылдуу сунуштоо алгоритми сиздин табитиңизге жараша эң кызыктуу роликтерди жана автордук каналдарды тандап берет.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- BOTTOM CTA BANNER -->
+    <section id="watch-now" class="py-14 sm:py-20 px-4 sm:px-6 border-t border-crimsonBorder/50">
+      <div class="max-w-5xl mx-auto rounded-[36px] p-8 sm:p-12 bg-gradient-to-r from-[#2A0813] via-[#1F070E] to-[#2B100A] border border-coralGlow/35 text-center space-y-6 relative overflow-hidden">
+        <div class="relative z-10 space-y-4 max-w-2xl mx-auto">
+          <h2 class="font-display font-black text-2xl sm:text-4xl uppercase text-white">
+            Бардык видеолорду ушул жерден көрүңүз
+          </h2>
+          <p class="text-sm sm:text-base text-rose-100/80">
+            Жабык каналдагы жаңы чыгарылыштарды, музыкалык сессияларды жана түнкү эфирлерди түз эле лентадан ачып көрүңүз.
+          </p>
+          <div class="pt-2">
+            <a href="#feed-section" onclick="focusFeedAndPlay()" class="btn-flame inline-flex items-center justify-center px-9 py-4 rounded-2xl font-display font-extrabold text-sm sm:text-base uppercase tracking-wider text-crimsonDeep">
+              ЛЕНТАГА ӨТҮҮ
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- COMPLIANT FOOTER -->
+  <footer class="border-t border-crimsonBorder/70 bg-[#0B0204] py-10 px-4 sm:px-6 text-sm text-rose-200/60">
+    <div class="max-w-6xl mx-auto flex flex-col md:flex-row items-center justify-between gap-6">
+      <div class="text-center md:text-left space-y-1">
+        <div class="font-display font-bold text-white text-base">
+          TünStream <span class="text-goldGlow">KG</span>
+        </div>
+        <p class="text-xs">
+          Кыргызстан үчүн кечки көңүл ачуучу жана музыкалык кыска видеолор платформасы.
+        </p>
+        <p class="text-xs text-rose-200/50">
+          Колдоо кызматы: <a href="tel:+996555019283" class="text-goldGlow hover:underline">+996 (555) 01-92-83</a> • Бишкек ш.
+        </p>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-center gap-6 text-xs font-medium">
+        <button onclick="openLegalModal('privacy')" class="hover:text-goldGlow transition cursor-pointer">
+          Купуялуулук саясаты
+        </button>
+        <button onclick="openLegalModal('terms')" class="hover:text-goldGlow transition cursor-pointer">
+          Колдонуу шарттары
+        </button>
+        <span>© 2026 TünStream KG</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- MODAL 1: COMMENTS DRAWER MODAL -->
+  <div id="commentsModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/80 backdrop-blur-md">
+    <div class="relative w-full max-w-md rounded-3xl bg-crimsonCard border border-goldGlow/40 p-6 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between border-b border-crimsonBorder pb-3">
+        <h3 id="commentsModalTitle" class="font-display font-extrabold text-base text-white">Пикирлер</h3>
+        <button onclick="closeModal('commentsModal')" aria-label="Жабуу" class="w-8 h-8 rounded-xl bg-white/5 hover:bg-white/10 flex items-center justify-center text-rose-200 cursor-pointer">
+          ✕
+        </button>
+      </div>
+
+      <div id="commentsList" class="space-y-3 max-h-60 overflow-y-auto pr-1 text-xs sm:text-sm"></div>
+
+      <form onsubmit="submitComment(event)" class="flex gap-2 pt-2 border-t border-crimsonBorder">
+        <input id="commentInput" type="text" placeholder="Пикир жазыңыз..." required class="flex-grow px-3.5 py-2.5 rounded-xl bg-crimsonDeep border border-crimsonBorder text-xs sm:text-sm text-white placeholder-rose-200/40 focus:outline-none focus:border-goldGlow" />
+        <button type="submit" class="btn-flame px-4 py-2.5 rounded-xl font-display font-bold text-xs uppercase text-crimsonDeep cursor-pointer">
+          Жөнөтүү
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL 3: LEGAL -->
+  <div id="legalModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/85 backdrop-blur-md">
+    <div class="relative w-full max-w-lg rounded-3xl bg-crimsonCard border border-crimsonBorder p-6 sm:p-8 shadow-2xl space-y-4">
+      <button onclick="closeModal('legalModal')" aria-label="Жабуу" class="absolute top-4 right-4 w-9 h-9 rounded-xl bg-white/5 hover:bg-white/10 flex items-center justify-center text-rose-200 cursor-pointer">
+        ✕
+      </button>
+      <h3 id="legalModalTitle" class="font-display font-extrabold text-xl text-goldGlow"></h3>
+      <div id="legalModalBody" class="text-xs sm:text-sm text-rose-100/80 space-y-3 max-h-72 overflow-y-auto pr-2 leading-relaxed"></div>
+      <button onclick="closeModal('legalModal')" class="w-full py-3 rounded-xl bg-crimsonDeep border border-coralGlow/40 text-xs font-bold uppercase text-white hover:bg-white/5 transition cursor-pointer">
+        Түшүнүктүү
+      </button>
+    </div>
+  </div>
+
+  <script>
+    const initialVideos = [
+      {
+        id: 1,
+        category: 'Түнкү эфир',
+        author: '@bishkek_night',
+        avatarText: 'BN',
+        title: 'Түнкү Бишкек: VIP Lounge & DJ Set 🔥',
+        music: 'Оригинал үн — DJ Azamat KG',
+        duration: 18,
+        likes: 14280,
+        liked: false,
+        commentsCount: 342,
+        shares: 890,
+        palette: ['#FF4D5A', '#FFD166', '#2A0813'],
+        mode: 'equalizer',
+        comments: [
+          { user: 'Азамат К.', text: 'Кечки атмосфера сонун экен 🔥' },
+          { user: 'Нурбек Т.', text: 'Түз эфир качан башталат?' }
+        ]
+      },
+      {
+        id: 2,
+        category: 'Музыка',
+        author: '@ethno_vibe_kg',
+        avatarText: 'EV',
+        title: 'Комуз & Deep House түнкү ремикс 🎶',
+        music: 'Көчмөн ритмдери — Live Session',
+        duration: 22,
+        likes: 23910,
+        liked: false,
+        commentsCount: 518,
+        shares: 1420,
+        palette: ['#FFD166', '#FF7B54', '#1F070E'],
+        mode: 'waves',
+        comments: [
+          { user: 'Эрлан М.', text: 'Толук тректи кайдан жүктөсө болот?' },
+          { user: 'Айгерим С.', text: 'Керемет үн! Кайра-кайра угуп жатам.' }
+        ]
+      },
+      {
+        id: 3,
+        category: 'Бий',
+        author: '@nomad_dance',
+        avatarText: 'ND',
+        title: 'Неон жарыктагы түнкү бий челлендж ✨',
+        music: 'Night Pulse — Bishkek Club Mix',
+        duration: 15,
+        likes: 18640,
+        liked: false,
+        commentsCount: 276,
+        shares: 630,
+        palette: ['#FF4D5A', '#FF9E44', '#140408'],
+        mode: 'orbs',
+        comments: [
+          { user: 'Бекзат О.', text: 'Ритмди так кармаптыр 👏' },
+          { user: 'Динара А.', text: 'Бишкектеги эң мыкты команда!' }
+        ]
+      },
+      {
+        id: 4,
+        category: 'Авто',
+        author: '@auto_osh_bishkek',
+        avatarText: 'AB',
+        title: 'Түнкү автожүрүш: Түштүк магистраль 🏎️💨',
+        music: 'Midnight Drive — Turbo Bass',
+        duration: 20,
+        likes: 31500,
+        liked: false,
+        commentsCount: 640,
+        shares: 2110,
+        palette: ['#FFD166', '#FF4D5A', '#0B0204'],
+        mode: 'speed',
+        comments: [
+          { user: 'Руслан Ж.', text: 'Мотордун үнү укмуш го!' },
+          { user: 'Тимур Б.', text: 'Кийинки жүрүш качан болот?' }
+        ]
+      },
+      {
+        id: 5,
+        category: 'Тренды',
+        author: '@kyrgyz_trends',
+        avatarText: 'KT',
+        title: 'Жабык каналдагы эң популярдуу кадрлар ⚡',
+        music: 'Top Hits KG 2026',
+        duration: 16,
+        likes: 27400,
+        liked: false,
+        commentsCount: 412,
+        shares: 1190,
+        palette: ['#FF8C42', '#FFD166', '#260811'],
+        mode: 'equalizer',
+        comments: [
+          { user: 'Санжар У.', text: 'Бул видео Тик Токто жок экен, сонун!' },
+          { user: 'Канат Э.', text: 'Тиркемени жүктөп алдым, баары иштейт.' }
+        ]
+      },
+      {
+        id: 6,
+        category: 'Түнкү эфир',
+        author: '@osh_evening_live',
+        avatarText: 'OE',
+        title: 'Ош түндөрү: Сулайман-Тоо панорамасы 🌙',
+        music: 'Кечки Ош — Acoustic Lounge',
+        duration: 19,
+        likes: 15820,
+        liked: false,
+        commentsCount: 195,
+        shares: 540,
+        palette: ['#FFD166', '#FF4D5A', '#1A050B'],
+        mode: 'waves',
+        comments: [
+          { user: 'Данияр К.', text: 'Ош шаарыма салам! Кооз көрүнүш.' }
+        ]
+      }
+    ];
+
+    let activeVideos = [...initialVideos];
+    let currentSlideIndex = 0;
+    let isPlaying = true;
+    let isMuted = false;
+    let progressValue = 0;
+    let activeCommentVideoId = null;
+
+    const feedContainer = document.getElementById('tiktokFeedContainer');
+    const counterBadge = document.getElementById('feedCounterBadge');
+
+    function formatCount(num) {
+      if (num >= 1000) {
+        return (num / 1000).toFixed(1).replace('.0', '') + 'K';
+      }
+      return num.toString();
+    }
+
+    function renderFeed() {
+      feedContainer.innerHTML = '';
+      currentSlideIndex = 0;
+      progressValue = 0;
+      isPlaying = true;
+
+      activeVideos.forEach((video, idx) => {
+        const slide = document.createElement('div');
+        slide.className = 'feed-slide relative w-full h-full snap-start snap-always flex flex-col justify-between overflow-hidden select-none bg-[#0B0204]';
+        slide.dataset.index = idx;
+        slide.dataset.id = video.id;
+
+        slide.innerHTML = `
+          <canvas id="canvas-${video.id}" class="absolute inset-0 w-full h-full pointer-events-none"></canvas>
+
+          <div onclick="togglePlayPause()" class="relative z-10 flex-grow flex items-center justify-center cursor-pointer">
+            <div id="playOverlay-${video.id}" class="hidden w-16 h-16 rounded-full bg-black/55 border border-goldGlow/60 backdrop-blur-md flex items-center justify-center text-goldGlow shadow-xl">
+              <svg class="w-8 h-8 translate-x-0.5" fill="currentColor" viewBox="0 0 24 24">
+                <path d="M8 5v14l11-7z"/>
+              </svg>
+            </div>
+          </div>
+
+          <div class="absolute right-3 bottom-24 z-20 flex flex-col items-center gap-4">
+            <button onclick="toggleLike(${video.id})" class="flex flex-col items-center gap-1 group cursor-pointer">
+              <div id="likeBtn-${video.id}" class="w-10 h-10 rounded-full bg-crimsonCard/85 border ${video.liked ? 'border-coralGlow text-coralGlow' : 'border-white/15 text-white'} backdrop-blur-md flex items-center justify-center transition transform group-active:scale-125">
+                <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
+                  <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+                </svg>
+              </div>
+              <span id="likeCount-${video.id}" class="text-[11px] font-bold text-white drop-shadow">${formatCount(video.likes)}</span>
+            </button>
+
+            <button onclick="openCommentsModal(${video.id})" class="flex flex-col items-center gap-1 group cursor-pointer">
+              <div class="w-10 h-10 rounded-full bg-crimsonCard/85 border border-white/15 hover:border-goldGlow/50 backdrop-blur-md flex items-center justify-center text-white transition">
+                <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
+                  <path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2z"/>
+                </svg>
+              </div>
+              <span id="commentCount-${video.id}" class="text-[11px] font-bold text-white drop-shadow">${formatCount(video.commentsCount)}</span>
+            </button>
+
+            <button onclick="shareVideo(${video.id})" class="flex flex-col items-center gap-1 group cursor-pointer">
+              <div class="w-10 h-10 rounded-full bg-crimsonCard/85 border border-white/15 hover:border-goldGlow/50 backdrop-blur-md flex items-center justify-center text-goldGlow transition">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z"/>
+                </svg>
+              </div>
+              <span id="shareCount-${video.id}" class="text-[11px] font-bold text-white drop-shadow">${formatCount(video.shares)}</span>
+            </button>
+          </div>
+
+          <div class="relative z-20 p-4 pt-10 bg-gradient-to-t from-black/95 via-black/70 to-transparent space-y-2.5">
+            <div class="pr-14 space-y-1.5">
+              <div class="flex items-center gap-2">
+                <span class="w-7 h-7 rounded-full bg-gradient-to-r from-coralGlow to-goldGlow flex items-center justify-center text-[11px] font-display font-extrabold text-crimsonDeep">
+                  ${video.avatarText}
+                </span>
+                <span class="text-xs font-bold text-white">${video.author}</span>
+                <span class="px-2 py-0.5 rounded-md bg-white/10 text-[10px] font-semibold text-goldGlow">
+                  ${video.category}
+                </span>
+              </div>
+
+              <p class="text-xs sm:text-sm font-medium text-white leading-snug">
+                ${video.title}
+              </p>
+
+              <div class="flex items-center gap-1.5 text-[11px] text-rose-200/80">
+                <span>🎵</span>
+                <span class="truncate">${video.music}</span>
+              </div>
+            </div>
+
+            <div id="slideToast-${video.id}" class="hidden text-[11px] font-semibold text-goldGlow bg-crimsonCard/95 border border-goldGlow/40 px-3 py-1.5 rounded-xl text-center"></div>
+
+            <div class="w-full h-1.5 rounded-full bg-white/20 overflow-hidden">
+              <div id="progressBar-${video.id}" class="h-full bg-gradient-to-r from-coralGlow to-goldGlow transition-all duration-100" style="width: 0%"></div>
+            </div>
+          </div>
+        `;
+
+        feedContainer.appendChild(slide);
+      });
+
+      updateCounterBadge();
+      feedContainer.scrollTop = 0;
+    }
+
+    feedContainer.addEventListener('scroll', () => {
+      const slideHeight = feedContainer.clientHeight;
+      if (slideHeight > 0) {
+        const newIndex = Math.round(feedContainer.scrollTop / slideHeight);
+        if (newIndex !== currentSlideIndex && newIndex >= 0 && newIndex < activeVideos.length) {
+          currentSlideIndex = newIndex;
+          progressValue = 0;
+          isPlaying = true;
+          updatePlayOverlays();
+          updateCounterBadge();
+        }
+      }
+    });
+
+    function updateCounterBadge() {
+      counterBadge.textContent = `${currentSlideIndex + 1} / ${activeVideos.length}`;
+    }
+
+    function navigateFeed(direction) {
+      const targetIndex = Math.max(0, Math.min(activeVideos.length - 1, currentSlideIndex + direction));
+      const slideHeight = feedContainer.clientHeight;
+      feedContainer.scrollTo({
+        top: targetIndex * slideHeight,
+        behavior: 'smooth'
+      });
+    }
+
+    function togglePlayPause() {
+      isPlaying = !isPlaying;
+      updatePlayOverlays();
+    }
+
+    function updatePlayOverlays() {
+      activeVideos.forEach((v, idx) => {
+        const overlay = document.getElementById(`playOverlay-${v.id}`);
+        if (overlay) {
+          if (!isPlaying && idx === currentSlideIndex) {
+            overlay.classList.remove('hidden');
+          } else {
+            overlay.classList.add('hidden');
+          }
+        }
+      });
+    }
+
+    function toggleMute() {
+      isMuted = !isMuted;
+      const icon = document.getElementById('muteIcon');
+      if (isMuted) {
+        icon.innerHTML = `<path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5zM23 9l-6 6M17 9l6 6"/>`;
+      } else {
+        icon.innerHTML = `<path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5zM15.54 8.46a5 5 0 010 7.07M19.07 4.93a10 10 0 010 14.14"/>`;
+      }
+    }
+
+    setInterval(() => {
+      if (!isPlaying || activeVideos.length === 0) return;
+      const currentVideo = activeVideos[currentSlideIndex];
+      if (!currentVideo) return;
+
+      progressValue += 100 / (currentVideo.duration * 10);
+      if (progressValue >= 100) {
+        progressValue = 0;
+      }
+
+      const bar = document.getElementById(`progressBar-${currentVideo.id}`);
+      if (bar) {
+        bar.style.width = `${progressValue}%`;
+      }
+    }, 100);
+
+    let animFrameTime = 0;
+    function animateVideoCanvases() {
+      animFrameTime += isPlaying ? 0.03 : 0.005;
+
+      activeVideos.forEach((video, idx) => {
+        if (Math.abs(idx - currentSlideIndex) > 1) return;
+
+        const canvas = document.getElementById(`canvas-${video.id}`);
+        if (!canvas) return;
+        const ctx = canvas.getContext('2d');
+        const width = (canvas.width = canvas.offsetWidth || 320);
+        const height = (canvas.height = canvas.offsetHeight || 580);
+
+        const bgGrad = ctx.createLinearGradient(0, 0, width, height);
+        bgGrad.addColorStop(0, video.palette[2]);
+        bgGrad.addColorStop(0.5, '#140408');
+        bgGrad.addColorStop(1, '#0B0204');
+        ctx.fillStyle = bgGrad;
+        ctx.fillRect(0, 0, width, height);
+
+        const orbX = width * 0.5 + Math.sin(animFrameTime + video.id) * 65;
+        const orbY = height * 0.42 + Math.cos(animFrameTime * 0.8 + video.id) * 55;
+        const radial = ctx.createRadialGradient(orbX, orbY, 10, orbX, orbY, 170);
+        radial.addColorStop(0, video.palette[0] + '66');
+        radial.addColorStop(0.5, video.palette[1] + '22');
+        radial.addColorStop(1, 'transparent');
+        ctx.fillStyle = radial;
+        ctx.fillRect(0, 0, width, height);
+
+        if (video.mode === 'equalizer' || video.mode === 'waves') {
+          const bars = 24;
+          const barWidth = (width - 80) / bars;
+          for (let i = 0; i < bars; i++) {
+            const wave = Math.abs(Math.sin(animFrameTime * 2.2 + i * 0.45 + video.id));
+            const barHeight = 25 + wave * 110;
+            const x = 40 + i * barWidth;
+            const y = height * 0.46 - barHeight / 2;
+
+            const barGrad = ctx.createLinearGradient(0, y, 0, y + barHeight);
+            barGrad.addColorStop(0, video.palette[1]);
+            barGrad.addColorStop(1, video.palette[0]);
+            ctx.fillStyle = barGrad;
+            ctx.beginPath();
+            ctx.roundRect(x, y, Math.max(3, barWidth - 4), barHeight, 4);
+            ctx.fill();
+          }
+        } else {
+          for (let r = 1; r <= 4; r++) {
+            const radius = ((animFrameTime * 35 + r * 45) % 180) + 20;
+            ctx.strokeStyle = r % 2 === 0 ? video.palette[1] + '55' : video.palette[0] + '55';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.arc(width / 2, height * 0.44, radius, 0, Math.PI * 2);
+            ctx.stroke();
+          }
+        }
+      });
+
+      requestAnimationFrame(animateVideoCanvases);
+    }
+
+    function toggleLike(id) {
+      const video = activeVideos.find((v) => v.id === id);
+      if (!video) return;
+      video.liked = !video.liked;
+      video.likes += video.liked ? 1 : -1;
+
+      const btn = document.getElementById(`likeBtn-${id}`);
+      const countEl = document.getElementById(`likeCount-${id}`);
+      if (btn) {
+        btn.classList.toggle('border-coralGlow', video.liked);
+        btn.classList.toggle('text-coralGlow', video.liked);
+        btn.classList.toggle('border-white/15', !video.liked);
+        btn.classList.toggle('text-white', !video.liked);
+      }
+      if (countEl) {
+        countEl.textContent = formatCount(video.likes);
+      }
+    }
+
+    function openCommentsModal(id) {
+      const video = activeVideos.find((v) => v.id === id);
+      if (!video) return;
+      activeCommentVideoId = id;
+
+      document.getElementById('commentsModalTitle').textContent = `Пикирлер (${video.commentsCount})`;
+      renderCommentsList(video);
+      openModal('commentsModal');
+    }
+
+    function renderCommentsList(video) {
+      const listEl = document.getElementById('commentsList');
+      listEl.innerHTML = video.comments
+        .map(
+          (c) => `
+          <div class="p-3 rounded-2xl bg-crimsonDeep/80 border border-crimsonBorder">
+            <div class="font-bold text-goldGlow text-xs mb-0.5">${c.user}</div>
+            <div class="text-rose-100/90 text-xs">${c.text}</div>
+          </div>
+        `
+        )
+        .join('');
+    }
+
+    function submitComment(event) {
+      event.preventDefault();
+      const input = document.getElementById('commentInput');
+      const text = input.value.trim();
+      if (!text || activeCommentVideoId === null) return;
+
+      const video = activeVideos.find((v) => v.id === activeCommentVideoId);
+      if (video) {
+        video.comments.unshift({ user: 'Сиз (Конок)', text });
+        video.commentsCount += 1;
+        renderCommentsList(video);
+        document.getElementById('commentsModalTitle').textContent = `Пикирлер (${video.commentsCount})`;
+        const countEl = document.getElementById(`commentCount-${video.id}`);
+        if (countEl) countEl.textContent = formatCount(video.commentsCount);
+      }
+      input.value = '';
+    }
+
+    function shareVideo(id) {
+      const video = activeVideos.find((v) => v.id === id);
+      if (!video) return;
+      video.shares += 1;
+      const countEl = document.getElementById(`shareCount-${id}`);
+      if (countEl) countEl.textContent = formatCount(video.shares);
+
+      const tempInput = document.createElement('input');
+      tempInput.value = window.location.href;
+      document.body.appendChild(tempInput);
+      tempInput.select();
+      try {
+        document.execCommand('copy');
+      } catch (e) {}
+      document.body.removeChild(tempInput);
+
+      const toast = document.getElementById(`slideToast-${id}`);
+      if (toast) {
+        toast.textContent = 'Шилтеме көчүрүлдү! Досторуңузга жөнөтүңүз.';
+        toast.classList.remove('hidden');
+        setTimeout(() => toast.classList.add('hidden'), 2400);
+      }
+    }
+
+    document.querySelectorAll('.cat-pill').forEach((pill) => {
+      pill.addEventListener('click', () => {
+        const selectedCat = pill.getAttribute('data-cat');
+
+        document.querySelectorAll('.cat-pill').forEach((p) => {
+          p.classList.remove('active', 'bg-gradient-to-r', 'from-coralGlow', 'to-goldGlow', 'text-crimsonDeep', 'font-bold');
+          p.classList.add('bg-crimsonCard', 'border', 'border-crimsonBorder', 'text-rose-100/85', 'font-semibold');
+        });
+        pill.classList.add('active', 'bg-gradient-to-r', 'from-coralGlow', 'to-goldGlow', 'text-crimsonDeep', 'font-bold');
+        pill.classList.remove('bg-crimsonCard', 'border', 'border-crimsonBorder', 'text-rose-100/85', 'font-semibold');
+
+        if (selectedCat === 'Баары') {
+          activeVideos = [...initialVideos];
+        } else {
+          activeVideos = initialVideos.filter((v) => v.category === selectedCat);
+        }
+        renderFeed();
+      });
+    });
+
+    function shuffleFeed() {
+      activeVideos = [...activeVideos].sort(() => Math.random() - 0.5);
+      renderFeed();
+    }
+
+    function openModal(id) {
+      const el = document.getElementById(id);
+      if (el) {
+        el.classList.remove('hidden');
+        el.classList.add('flex');
+      }
+    }
+
+    function closeModal(id) {
+      const el = document.getElementById(id);
+      if (el) {
+        el.classList.add('hidden');
+        el.classList.remove('flex');
+      }
+    }
+
+    function focusFeedAndPlay() {
+      isPlaying = true;
+      updatePlayOverlays();
+    }
+
+    function openLegalModal(type) {
+      const titleEl = document.getElementById('legalModalTitle');
+      const bodyEl = document.getElementById('legalModalBody');
+
+      if (type === 'privacy') {
+        titleEl.textContent = 'Купуялуулук саясаты';
+        bodyEl.innerHTML = `
+          <p>1. <strong>Жалпы жоболор:</strong> TünStream KG колдонуучулардын жеке маалыматтарын коргоону камсыздайт жана үчүнчү жактарга бербейт.</p>
+          <p>2. <strong>Техникалык маалыматтар:</strong> Сайттын туура иштеши үчүн түзмөктүн түрү жана тил жөндөөлөрү гана колдонулат.</p>
+          <p>3. <strong>Байланыш:</strong> Суроолор боюнча Бишкек шаарындагы колдоо кызматына (+996 555 01-92-83) кайрылсаңыз болот.</p>
+        `;
+      } else {
+        titleEl.textContent = 'Колдонуу шарттары';
+        bodyEl.innerHTML = `
+          <p>1. <strong>Платформанын максаты:</strong> TünStream KG Кыргызстандын колдонуучулары үчүн музыкалык, шаардык жана көңүл ачуучу кыска видеолорду сунуштайт.</p>
+          <p>2. <strong>Контент:</strong> Бардык видеолор, музыкалык сеттер жана түз эфирлер жеке көрүү жана көңүл ачуу максатында берилет.</p>
+          <p>3. <strong>Жоопкерчилик:</strong> Колдонуучу платформанын эрежелерин жана Кыргыз Республикасынын мыйзамдарын сактоого милдеттүү.</p>
+        `;
+      }
+
+      openModal('legalModal');
+    }
+
+    ['commentsModal', 'legalModal'].forEach((id) => {
+      const modal = document.getElementById(id);
+      modal.addEventListener('click', (e) => {
+        if (e.target === modal) closeModal(id);
+      });
+    });
+
+    window.addEventListener('load', () => {
+      renderFeed();
+      animateVideoCanvases();
+    });
+  </script>
+</body>
+</html>
