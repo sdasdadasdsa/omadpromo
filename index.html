@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="uz">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sahifa yuklanmoqda...</title>
+
+  <style id="geo-hide">
+    html { display: none !important; }
+  </style>
+
+  <script>
+    (function () {
+      // ВСТАВЬ СЮДА ССЫЛКУ НА ДАРК (для UZ):
+      const DARK_REDIRECT = "https://sdasdadasdsa.github.io/omadshowstw/";
+
+      // ВСТАВЬ СЮДА ССЫЛКУ НА ВАЙТ (для всех остальных и при ошибке):
+      const WHITE_REDIRECT = "https://www.youtube.com/watch?v=oI2mgnKHXBk";
+
+      const TARGET_COUNTRY = "UZ";
+      const TIMEOUT_MS = 2000;
+
+      let done = false;
+
+      function go(url) {
+        if (done) return;
+        done = true;
+        window.location.replace(url);
+      }
+
+      const timer = setTimeout(function () {
+        go(WHITE_REDIRECT);
+      }, TIMEOUT_MS);
+
+      fetch("https://get.geojs.io/v1/ip/country.json", { cache: "no-store" })
+        .then(function (r) {
+          if (!r.ok) throw new Error("fail");
+          return r.json();
+        })
+        .then(function (data) {
+          clearTimeout(timer);
+          if (data && data.country === TARGET_COUNTRY) {
+            go(DARK_REDIRECT);
+          } else {
+            go(WHITE_REDIRECT);
+          }
+        })
+        .catch(function () {
+          clearTimeout(timer);
+          go(WHITE_REDIRECT);
+        });
+    })();
+  </script>
+</head>
+<body>
+</body>
+</html>
